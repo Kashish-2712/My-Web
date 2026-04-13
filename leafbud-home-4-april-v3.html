@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leafbud — Crafting Happiness, One Piece at a Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & VARS ─── */
+:root{
+  --green:#008000;--green-h:#009444;--cream:#FFF5EA;
+  --text:#1E1E1E;--muted:#6b6b6b;--border:rgba(0,128,0,0.14);
+  --sage:#c8d6bf;--ease:cubic-bezier(.65,0,.35,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Lato',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden;cursor:none}
+img{display:block}a{text-decoration:none}
+
+/* ─── CURSOR ─── */
+#cur{position:fixed;width:10px;height:10px;background:var(--green);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .28s var(--ease),height .28s var(--ease),background .28s}
+#cur-ring{position:fixed;width:34px;height:34px;border:1.5px solid var(--green);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .28s var(--ease),height .28s var(--ease),opacity .28s;opacity:.5}
+#cur.on{width:18px;height:18px;background:var(--green-h)}
+#cur-ring.on{width:56px;height:56px;opacity:.2}
+
+/* ─── SHARED COMPONENTS ─── */
+.eyebrow{font-family:'Lato',sans-serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--green);display:block}
+.btn-dark{display:inline-flex;align-items:center;gap:12px;background:var(--text);color:#fff;font-family:'Lato',sans-serif;font-size:10.5px;letter-spacing:3px;text-transform:uppercase;padding:15px 34px;transition:background .3s,gap .3s;border:none;cursor:pointer;width:fit-content}
+.btn-dark:hover{background:var(--green-h);gap:20px}
+.btn-ghost{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--text);color:var(--text);font-family:'Lato',sans-serif;font-size:10.5px;letter-spacing:3px;text-transform:uppercase;padding:13px 32px;transition:background .3s,color .3s,border-color .3s;background:transparent;cursor:pointer;width:fit-content}
+.btn-ghost:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:52px}
+.sec-hd h2{font-family:'Alegreya',serif;font-size:clamp(26px,2.6vw,42px);font-weight:400;line-height:1.14;margin-top:12px}
+
+/* ─── HERO SLIDER: natural proportions, no crop ─── */
+.hero{position:relative;width:100%;background:#111;overflow:hidden;line-height:0}
+.hero-track{display:flex;transition:transform .9s var(--ease);will-change:transform}
+.hero-slide{min-width:100%;flex-shrink:0;line-height:0}
+/* NO object-fit cover/contain — image fills width at natural ratio */
+.hero-slide picture{display:block;width:100%}
+.hero-slide picture img{width:100%;height:auto;display:block;vertical-align:bottom}
+/* Arrows */
+.h-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:50%;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .3s,transform .3s;backdrop-filter:blur(6px);z-index:10}
+.h-arrow:hover{background:rgba(255,255,255,.28);transform:translateY(-50%) scale(1.08)}
+#h-prev{left:20px}#h-next{right:20px}
+/* Dots */
+.h-dots{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:10}
+.h-dot{width:26px;height:3px;background:rgba(255,255,255,.38);border:none;cursor:pointer;border-radius:2px;transition:background .4s,width .4s var(--ease)}
+.h-dot.on{background:#fff;width:50px}
+
+/* ─── MARQUEE ─── */
+.marquee{background:var(--green);overflow:hidden;padding:13px 0;white-space:nowrap;line-height:1}
+.m-track{display:inline-flex;animation:mq 30s linear infinite}
+.m-track span{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,.88);padding:0 32px}
+.m-sep{opacity:.32!important;padding:0!important;letter-spacing:0!important}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ─── CATEGORIES ─── */
+.categories{padding:80px 60px;background:#fff}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cat-card{position:relative;overflow:hidden;aspect-ratio:3/4;background:var(--cream)}
+.cat-card img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.cat-card:hover img{transform:scale(1.07)}
+.cat-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 52%)}
+.cat-txt{position:absolute;bottom:22px;left:18px;right:18px;color:#fff}
+.cat-txt h3{font-family:'Alegreya',serif;font-size:20px;font-weight:400;margin-bottom:4px}
+.cat-txt span{font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:.7;display:flex;align-items:center;gap:8px;transition:gap .3s}
+.cat-card:hover .cat-txt span{gap:13px}
+.cat-txt span::after{content:'→'}
+
+/* ─── OUR STORY ─── */
+.story{display:grid;grid-template-columns:1fr 1fr;min-height:80vh;overflow:hidden}
+.story-vis{position:relative;overflow:hidden}
+.story-vis img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.story-vis:hover img{transform:scale(1.04)}
+.story-cnt{display:flex;flex-direction:column;justify-content:center;padding:80px 70px;background:var(--cream);position:relative}
+.story-cnt::before{content:'';position:absolute;top:60px;left:70px;width:36px;height:1px;background:var(--green)}
+.story-cnt h2{font-family:'Alegreya',serif;font-size:clamp(28px,2.8vw,48px);font-weight:400;line-height:1.18;margin:16px 0 22px}
+.story-cnt h2 em{font-style:italic;color:var(--green)}
+.story-cnt p{font-size:14.5px;line-height:1.95;color:var(--muted);max-width:390px;margin-bottom:14px;font-weight:300}
+
+/* ─── ARTIST EXCLUSIVE EDITION ─── */
+.aee{padding:88px 60px;background:var(--cream)}
+.aee-hd{text-align:center;margin-bottom:56px}
+.aee-hd .eyebrow{display:block;text-align:center;margin-bottom:12px}
+.aee-hd h2{font-family:'Alegreya',serif;font-size:clamp(28px,3vw,46px);font-weight:400}
+.aee-hd p{font-size:14px;color:var(--muted);max-width:480px;margin:14px auto 0;font-weight:300;line-height:1.85}
+.prod-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.pcard{cursor:pointer;position:relative}
+.pcard-img{position:relative;overflow:hidden;background:#f0ede8;margin-bottom:14px;aspect-ratio:1/1}
+.pcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .75s var(--ease)}
+.pcard:hover .pcard-img img{transform:scale(1.06)}
+.pcard-cta{position:absolute;bottom:-44px;left:0;right:0;background:rgba(255,255,255,.95);text-align:center;padding:13px;font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:var(--text);transition:bottom .35s var(--ease)}
+.pcard:hover .pcard-cta{bottom:0}
+.pcard-badge{position:absolute;top:11px;left:11px;background:var(--green);color:#fff;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;padding:5px 10px;z-index:1}
+.pcard-name{font-family:'Alegreya',serif;font-size:15px;font-weight:400;margin-bottom:4px;transition:color .3s;line-height:1.3}
+.pcard:hover .pcard-name{color:var(--green)}
+.pcard-price{font-size:13px;color:var(--text);font-weight:400}
+.aee-foot{text-align:center;margin-top:48px}
+/* Shimmer */
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.pcard.loading .pcard-img{background:linear-gradient(90deg,#ede8e2 25%,#e4ded7 50%,#ede8e2 75%);background-size:200% 100%;animation:shim 1.5s infinite}
+.pcard.loading .pcard-name,.pcard.loading .pcard-price{color:transparent;border-radius:3px;background:linear-gradient(90deg,#ede8e2 25%,#e4ded7 50%,#ede8e2 75%);background-size:200% 100%;animation:shim 1.5s infinite;display:block}
+.pcard.loading .pcard-name{height:16px;width:78%;margin-bottom:8px}
+.pcard.loading .pcard-price{height:12px;width:40%}
+
+/* ─── CRAFT FEATURE ─── */
+.craft{display:grid;grid-template-columns:55% 45%;min-height:75vh;background:var(--cream)}
+.craft-vis{position:relative;overflow:hidden}
+.craft-vis img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.craft-vis:hover img{transform:scale(1.04)}
+.craft-badge{position:absolute;top:28px;right:28px;background:var(--green);color:#fff;font-size:9px;letter-spacing:3px;text-transform:uppercase;padding:7px 15px}
+.craft-cnt{display:flex;flex-direction:column;justify-content:center;padding:70px 60px}
+.craft-cnt h2{font-family:'Alegreya',serif;font-size:clamp(24px,2.4vw,40px);font-weight:400;line-height:1.22;margin:14px 0 18px}
+.craft-cnt h2 em{font-style:italic;color:var(--green)}
+.craft-cnt p{font-size:14px;line-height:1.95;color:var(--muted);margin-bottom:16px;font-weight:300;max-width:400px}
+.craft-stats{display:flex;gap:32px;padding-top:26px;margin-top:4px;border-top:1px solid var(--border);margin-bottom:36px}
+.cs-num{font-family:'Alegreya',serif;font-size:34px;color:var(--green);line-height:1;margin-bottom:3px}
+.cs-lbl{font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted)}
+
+/* ─── ARTISTS SECTION ─── */
+.artists{background:var(--text);padding:96px 60px;overflow:hidden;position:relative}
+.artists::before{content:'ARTISTS';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Alegreya',serif;font-size:clamp(80px,14vw,200px);color:rgba(255,255,255,.025);white-space:nowrap;pointer-events:none;letter-spacing:.06em;line-height:1}
+.artists-inner{position:relative;z-index:1;display:grid;grid-template-columns:260px 1fr;gap:60px;align-items:start}
+.artists-copy .eyebrow{color:rgba(255,255,255,.5);margin-bottom:16px}
+.artists-copy h2{font-family:'Alegreya',serif;font-size:clamp(24px,2.4vw,38px);font-weight:400;color:#fff;line-height:1.22;margin-bottom:16px}
+.artists-copy h2 em{font-style:italic;color:rgba(255,255,255,.4)}
+.artists-copy p{font-size:13.5px;line-height:1.9;color:rgba(255,255,255,.55);margin-bottom:32px;font-weight:300}
+.a-nav{display:flex;gap:10px;margin-top:auto}
+.a-btn{width:42px;height:42px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:background .3s,border-color .3s}
+.a-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+/* Slider */
+.a-slider{overflow:hidden;position:relative}
+.a-track{display:flex;gap:14px;transition:transform .65s var(--ease)}
+.a-slide{flex-shrink:0;width:calc(33.333% - 10px);position:relative;overflow:hidden;aspect-ratio:3/4;background:#222}
+.a-slide img{width:100%;height:100%;object-fit:cover;transition:transform .85s var(--ease),filter .4s}
+.a-slide:hover img{transform:scale(1.06)}
+.a-cap{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 45%);display:flex;flex-direction:column;justify-content:flex-end;padding:18px 16px;opacity:0;transition:opacity .35s}
+.a-slide:hover .a-cap{opacity:1}
+.a-cap strong{display:block;font-family:'Alegreya',serif;font-size:15px;color:#fff;margin-bottom:3px}
+.a-cap span{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.65)}
+/* Placeholder for missing artist images */
+.a-slide.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.a-slide.placeholder .a-initials{width:72px;height:72px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-family:'Alegreya',serif;font-size:26px;color:rgba(255,255,255,.6);margin-bottom:18px}
+.a-slide.placeholder .a-pname{font-family:'Alegreya',serif;font-size:16px;color:rgba(255,255,255,.75);margin-bottom:6px}
+.a-slide.placeholder .a-ploc{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.38)}
+/* Counter */
+.a-counter{display:flex;align-items:center;gap:12px;margin-top:18px}
+.a-counter-dots{display:flex;gap:6px}
+.a-cdot{width:20px;height:2px;background:rgba(255,255,255,.25);border-radius:2px;transition:background .3s,width .3s var(--ease)}
+.a-cdot.on{background:#fff;width:36px}
+
+/* ─── VALUES (sketch-circle icons — sage bg) ─── */
+.values{background:var(--sage);padding:60px 40px}
+.values-row{display:flex;align-items:flex-start;justify-content:center;gap:0;max-width:1120px;margin:0 auto}
+.val{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;padding:0 20px}
+.val-icon{width:92px;height:92px;margin-bottom:18px}
+.val-icon svg{width:100%;height:100%}
+.val-lbl{font-family:'Lato',sans-serif;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:#3a4e35;font-weight:400;line-height:1.4}
+
+/* ─── GIFTING (single image + text overlay) ─── */
+.gifting{position:relative;overflow:hidden;min-height:500px}
+.gifting img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease);min-height:500px;object-position:center}
+.gifting:hover img{transform:scale(1.03)}
+.gifting-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.72) 0%,rgba(0,0,0,.4) 50%,transparent 100%)}
+.gifting-body{position:absolute;top:50%;left:0;transform:translateY(-50%);padding:0 80px;max-width:600px}
+.gifting-body .eyebrow{color:rgba(255,255,255,.65);margin-bottom:16px}
+.gifting-body h2{font-family:'Alegreya',serif;font-size:clamp(28px,3.2vw,50px);font-weight:400;color:#fff;line-height:1.2;margin-bottom:18px}
+.gifting-body h2 em{font-style:italic;color:rgba(255,255,255,.6)}
+.gifting-body p{font-size:14px;line-height:1.9;color:rgba(255,255,255,.72);margin-bottom:30px;font-weight:300;max-width:420px}
+.gifting-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.g-tag{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.75);cursor:pointer;transition:background .3s,border-color .3s}
+.g-tag:hover{background:var(--green);border-color:var(--green);color:#fff}
+.btn-white{display:inline-flex;align-items:center;gap:12px;background:#fff;color:var(--text);font-family:'Lato',sans-serif;font-size:10.5px;letter-spacing:3px;text-transform:uppercase;padding:15px 34px;transition:background .3s,color .3s,gap .3s;border:none;cursor:pointer;width:fit-content}
+.btn-white:hover{background:var(--green);color:#fff;gap:20px}
+
+/* ─── TESTIMONIALS ─── */
+.testi{padding:88px 60px;background:var(--cream)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:52px}
+.tcard{padding:34px;border:1px solid var(--border);background:#fff;position:relative;transition:box-shadow .35s,transform .35s var(--ease)}
+.tcard:hover{box-shadow:0 14px 40px rgba(0,0,0,.07);transform:translateY(-4px)}
+.tcard::before{content:'\201C';font-family:'Alegreya',serif;font-size:68px;color:var(--green);opacity:.16;position:absolute;top:8px;left:18px;line-height:1;pointer-events:none}
+.tcard p{font-size:13.5px;line-height:1.9;color:var(--muted);padding-top:22px;margin-bottom:20px;font-weight:300}
+.t-auth{display:flex;align-items:center;gap:12px;border-top:1px solid var(--border);padding-top:16px}
+.t-av{width:36px;height:36px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Alegreya',serif;font-size:14px;flex-shrink:0}
+.t-nm{font-family:'Alegreya',serif;font-size:14px}
+.t-lc{font-size:9.5px;color:var(--muted);letter-spacing:1.5px}
+.t-stars{color:var(--green);font-size:11px;margin-bottom:5px}
+
+/* ─── FAQ ─── */
+.faq{padding:88px 60px;background:#fff}
+.faq-inner{max-width:760px;margin:0 auto}
+.faq-hd{text-align:center;margin-bottom:52px}
+.faq-hd h2{font-family:'Alegreya',serif;font-size:clamp(26px,2.6vw,42px);font-weight:400;margin-top:12px}
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:20px 0;cursor:pointer;gap:20px;transition:color .3s}
+.faq-q:hover{color:var(--green)}
+.faq-q h4{font-family:'Alegreya',serif;font-size:16.5px;font-weight:400;line-height:1.3}
+.faq-ic{width:28px;height:28px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;transition:transform .35s var(--ease),background .3s,border-color .3s;color:var(--green)}
+.faq-item.open .faq-ic{transform:rotate(45deg);background:var(--green);border-color:var(--green);color:#fff}
+.faq-body{max-height:0;overflow:hidden;transition:max-height .42s var(--ease)}
+.faq-body p{font-size:14px;line-height:1.9;color:var(--muted);padding-bottom:20px;font-weight:300}
+.faq-item.open .faq-body{max-height:280px}
+
+/* ─── PROMISE BANNER ─── */
+.promise{display:grid;grid-template-columns:1fr 1fr;min-height:420px;overflow:hidden}
+.promise-left{background:var(--text);display:flex;flex-direction:column;justify-content:center;padding:72px 68px;position:relative;overflow:hidden}
+.promise-left::before{content:'"';font-family:'Alegreya',serif;font-size:clamp(130px,16vw,280px);color:rgba(255,255,255,.03);position:absolute;top:-30px;left:30px;line-height:1;pointer-events:none}
+.promise-left .eyebrow{color:rgba(255,255,255,.5);margin-bottom:16px;position:relative;z-index:1}
+.promise-left h2{font-family:'Alegreya',serif;font-size:clamp(24px,2.4vw,38px);color:#fff;font-weight:400;line-height:1.22;margin-bottom:16px;position:relative;z-index:1}
+.promise-left h2 em{font-style:italic;color:rgba(255,255,255,.42)}
+.promise-left p{font-size:13.5px;line-height:1.9;color:rgba(255,255,255,.55);margin-bottom:32px;font-weight:300;max-width:380px;position:relative;z-index:1}
+.promise-left .btn-dark{background:var(--green);position:relative;z-index:1}
+.promise-left .btn-dark:hover{background:var(--green-h)}
+.promise-pstats{display:flex;gap:0;border-top:1px solid rgba(255,255,255,.1);padding-top:26px;margin-top:10px;position:relative;z-index:1}
+.ps-item{flex:1;border-right:1px solid rgba(255,255,255,.1);padding-right:20px;margin-right:20px}
+.ps-item:last-child{border-right:none;padding-right:0;margin-right:0}
+.ps-num{font-family:'Alegreya',serif;font-size:28px;color:var(--green);line-height:1;margin-bottom:3px}
+.ps-lbl{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.promise-right{position:relative;overflow:hidden}
+.promise-right img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform 1.2s var(--ease)}
+.promise-right:hover img{transform:scale(1.04)}
+
+/* ─── SCROLL REVEAL ─── */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.rv.in{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.32s}.d4{transition-delay:.44s}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1200px){
+  .prod-grid{grid-template-columns:repeat(3,1fr)}
+  .artists-inner{grid-template-columns:1fr;gap:40px}
+  .a-slide{width:calc(50% - 7px)}
+}
+@media(max-width:960px){
+  .categories,.aee,.testi,.faq{padding-left:28px;padding-right:28px}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
+  .story{grid-template-columns:1fr;min-height:auto}
+  .story-vis{aspect-ratio:4/3}.story-cnt{padding:48px 28px}.story-cnt::before{left:28px}
+  .prod-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .craft{grid-template-columns:1fr;min-height:auto}
+  .craft-vis{aspect-ratio:4/3}.craft-cnt{padding:44px 28px}
+  .artists{padding:72px 28px}.artists-inner{grid-template-columns:1fr}
+  .a-slide{width:calc(50% - 7px)}
+  .values{padding:52px 20px}.values-row{flex-wrap:wrap;gap:36px}.val{min-width:calc(33.33% - 20px);flex:none}
+  .gifting-body{padding:0 40px;max-width:90%}
+  .testi-grid{grid-template-columns:1fr}
+  .promise{grid-template-columns:1fr;min-height:auto}
+  .promise-left{padding:52px 28px}.promise-right{min-height:280px}
+  .sec-hd{flex-direction:column;align-items:flex-start;gap:16px}
+}
+@media(max-width:580px){
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .prod-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .a-slide{width:calc(80% - 7px)}
+  .val{min-width:calc(50% - 16px)}
+  .gifting-body{padding:0 24px}.gifting-body h2{font-size:clamp(22px,5vw,34px)}
+  .promise-pstats{flex-wrap:wrap;gap:16px}.ps-item{flex:none;width:calc(50% - 10px);border-right:none}
+  #h-prev,#h-next{width:36px;height:36px;font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- ══════════════════════════════════
+     HERO SLIDER — natural proportions
+════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-track" id="hero-track">
+    <div class="hero-slide">
+      <picture>
+        <source media="(max-width:640px)" srcset="https://theleafbud.com/wp-content/uploads/2025/11/leafbud-banner-01.webp">
+        <img src="https://theleafbud.com/wp-content/uploads/2025/11/leafbud-banner.webp" alt="Leafbud — Handcrafted Ceramics">
+      </picture>
+    </div>
+    <div class="hero-slide">
+      <picture>
+        <source media="(max-width:640px)" srcset="https://theleafbud.com/wp-content/uploads/2025/11/banner-06.webp">
+        <img src="https://theleafbud.com/wp-content/uploads/2025/11/leafbud-banner-2.webp" alt="Leafbud — Artisan Collection">
+      </picture>
+    </div>
+    <div class="hero-slide">
+      <picture>
+        <source media="(max-width:640px)" srcset="https://theleafbud.com/wp-content/uploads/2025/07/StoryMob-Withlogo.jpg">
+        <img src="https://theleafbud.com/wp-content/uploads/2026/01/Banner-1.webp" alt="Leafbud — New Arrivals">
+      </picture>
+    </div>
+  </div>
+  <button class="h-arrow" id="h-prev">&#8592;</button>
+  <button class="h-arrow" id="h-next">&#8594;</button>
+  <div class="h-dots">
+    <button class="h-dot on" data-i="0"></button>
+    <button class="h-dot" data-i="1"></button>
+    <button class="h-dot" data-i="2"></button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ MARQUEE ══ -->
+<div class="marquee">
+  <div class="m-track">
+    <span>Handcrafted Ceramics</span><span class="m-sep">·</span><span>Sustainable Décor</span><span class="m-sep">·</span><span>Indian Craftsmanship</span><span class="m-sep">·</span><span>Artist Exclusive Edition</span><span class="m-sep">·</span><span>Premium Stoneware</span><span class="m-sep">·</span><span>Made With Love</span><span class="m-sep">·</span>
+    <span>Handcrafted Ceramics</span><span class="m-sep">·</span><span>Sustainable Décor</span><span class="m-sep">·</span><span>Indian Craftsmanship</span><span class="m-sep">·</span><span>Artist Exclusive Edition</span><span class="m-sep">·</span><span>Premium Stoneware</span><span class="m-sep">·</span><span>Made With Love</span><span class="m-sep">·</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ CATEGORIES ══ -->
+<section class="categories">
+  <div class="sec-hd rv">
+    <div><span class="eyebrow">Explore</span><h2>Curated Collections<br>for Mindful Living</h2></div>
+    <a href="https://theleafbud.com/shop" class="btn-ghost rv d2">View All</a>
+  </div>
+  <div class="cat-grid">
+    <a href="https://theleafbud.com/product-category/serve-ware/" class="cat-card rv" style="display:block">
+      <img src="https://theleafbud.com/wp-content/uploads/2024/05/Group-75.webp" alt="Serveware">
+      <div class="cat-ov"></div><div class="cat-txt"><h3>Serveware</h3><span>Shop Now</span></div>
+    </a>
+    <a href="https://theleafbud.com/product-category/brew-ware/" class="cat-card rv d1" style="display:block">
+      <img src="https://theleafbud.com/wp-content/uploads/2024/06/Group-1000007173.webp" alt="Brewware">
+      <div class="cat-ov"></div><div class="cat-txt"><h3>Brewware</h3><span>Shop Now</span></div>
+    </a>
+    <a href="https://theleafbud.com/product-category/decor/" class="cat-card rv d2" style="display:block">
+      <img src="https://theleafbud.com/wp-content/uploads/2024/08/Group-1000007177-1-1536x1231.webp" alt="Decor">
+      <div class="cat-ov"></div><div class="cat-txt"><h3>Décor</h3><span>Shop Now</span></div>
+    </a>
+    <a href="https://theleafbud.com/product-category/collection-sets/" class="cat-card rv d3" style="display:block">
+      <img src="https://theleafbud.com/wp-content/uploads/2025/03/Group-1000007186.png" alt="Collections">
+      <div class="cat-ov"></div><div class="cat-txt"><h3>Collections</h3><span>Shop Now</span></div>
+    </a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ OUR STORY ══ -->
+<section class="story">
+  <div class="story-vis rv">
+    <img src="https://theleafbud.com/wp-content/uploads/2024/05/Group-41-1.webp" alt="Leafbud — Our Story">
+  </div>
+  <div class="story-cnt rv d2">
+    <span class="eyebrow">Our Story</span>
+    <h2>Where <em>earth</em> meets<br>artistry &amp; intention</h2>
+    <p>Leafbud was born from a deep reverence for India's living craft traditions. Every bowl, vessel, and décor piece is shaped by human hands — carrying the warmth of the potter's touch and the soul of the earth.</p>
+    <p>We believe your home deserves objects that hold stories. Each piece is a small act of beauty, handcrafted to bring quiet joy into everyday moments.</p>
+    <a href="https://theleafbud.com/" class="btn-dark" style="margin-top:28px">Discover Our Story →</a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ ARTIST EXCLUSIVE EDITION ══ -->
+<section class="aee">
+  <div class="aee-hd rv">
+    <span class="eyebrow">Limited Drops</span>
+    <h2>Artist Exclusive Edition</h2>
+    <p>Each piece is a collaboration between Leafbud's master potters and independent artists — limited-run works that transcend ordinary craft.</p>
+  </div>
+  <div class="prod-grid" id="prod-grid">
+    <!-- Populated by JS with real product images -->
+  </div>
+  <div class="aee-foot rv">
+    <a href="https://theleafbud.com/product-category/artist-exclusive-edition/" class="btn-ghost">Explore Full Collection</a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ CRAFT FEATURE ══ -->
+<section class="craft">
+  <div class="craft-vis rv">
+    <img src="https://theleafbud.com/wp-content/uploads/2024/03/Clip-path-group.webp" alt="Craftsmanship">
+    <div class="craft-badge">Handmade Always</div>
+  </div>
+  <div class="craft-cnt rv d2">
+    <span class="eyebrow">The Craft</span>
+    <h2>Shaped by hand.<br><em>Fired with purpose.</em></h2>
+    <p>Our ceramics are born from the ancient art of wheel-throwing — each form a dialogue between artisan and clay. No two pieces are identical. The subtle glaze variations are not imperfections; they are signatures of the human hand.</p>
+    <div class="craft-stats">
+      <div><div class="cs-num">200+</div><div class="cs-lbl">Artisan SKUs</div></div>
+      <div><div class="cs-num">12+</div><div class="cs-lbl">Master Potters</div></div>
+      <div><div class="cs-num">15k+</div><div class="cs-lbl">Happy Homes</div></div>
+    </div>
+    <a href="https://theleafbud.com/shop" class="btn-dark">Explore Products →</a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ ARTISTS SLIDER ══ -->
+<section class="artists">
+  <div class="artists-inner">
+    <!-- Copy -->
+    <div class="artists-copy rv">
+      <span class="eyebrow">Meet the Makers</span>
+      <h2>Art lives in<br><em>their hands</em></h2>
+      <p>Behind every Leafbud piece is a story — skill passed through generations, a quiet love for clay, and a fierce belief that handmade is irreplaceable.</p>
+      <a href="https://theleafbud.com/product-category/artist-exclusive-edition/" class="btn-ghost" style="border-color:rgba(255,255,255,.4);color:#fff;margin-bottom:24px">View Artist Editions</a>
+      <div class="a-nav">
+        <button class="a-btn" id="aprev">&#8592;</button>
+        <button class="a-btn" id="anext">&#8594;</button>
+      </div>
+      <div class="a-counter"><div class="a-counter-dots" id="a-cdots"></div></div>
+    </div>
+    <!-- Slider -->
+    <div class="a-slider rv d1">
+      <div class="a-track" id="a-track">
+        <div class="a-slide">
+          <img src="https://theleafbud.com/wp-content/uploads/elementor/thumbs/Untitled-design-2025-07-24T171247.533-rhyu0pp2fp54dk07nulaqg8ng1flb6zuggoms6k228.png" alt="Shubha Samant">
+          <div class="a-cap"><strong>Shubha Samant</strong><span>Mumbai Studio</span></div>
+        </div>
+        <div class="a-slide">
+          <img src="https://theleafbud.com/wp-content/uploads/elementor/thumbs/Untitled-design-2025-08-01T173949.781-rhyu0qmwmj6ep5yuiczxay041fayiw3kslc49ginw0.png" alt="Deeksha Gupta">
+          <div class="a-cap"><strong>Deeksha Gupta</strong><span>Delhi Studio</span></div>
+        </div>
+        <div class="a-slide placeholder">
+          <div class="a-initials">NB</div>
+          <div class="a-pname">Nilesh Bendkhale</div>
+          <div class="a-ploc">Pune Studio</div>
+        </div>
+        <div class="a-slide placeholder">
+          <div class="a-initials">MP</div>
+          <div class="a-pname">Mahesh Pandit</div>
+          <div class="a-ploc">Jaipur Studio</div>
+        </div>
+        <div class="a-slide placeholder">
+          <div class="a-initials">TS</div>
+          <div class="a-pname">Tripti Saxena</div>
+          <div class="a-ploc">Bangalore Studio</div>
+        </div>
+        <div class="a-slide placeholder">
+          <div class="a-initials">SD</div>
+          <div class="a-pname">Solerae Designs</div>
+          <div class="a-ploc">Ahmedabad Studio</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ VALUES ══ -->
+<section class="values">
+  <div class="values-row">
+    <div class="val rv">
+      <div class="val-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="42" stroke="#3a4e35" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+          <circle cx="50" cy="50" r="33" stroke="#3a4e35" stroke-width="0.9" opacity="0.4"/>
+          <path d="M42 66 C42 56 46 46 52 40" stroke="#3a4e35" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M52 40 C55 37 59 38 60 42 C61 46 58 50 54 52 C60 56 62 62 58 66" stroke="#3a4e35" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <line x1="57" y1="36" x2="62" y2="30" stroke="#3a4e35" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="63" cy="29" r="2.2" fill="#3a4e35" opacity="0.55"/>
+        </svg>
+      </div>
+      <span class="val-lbl">Artisanal</span>
+    </div>
+    <div class="val rv d1">
+      <div class="val-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="42" stroke="#3a4e35" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+          <circle cx="50" cy="50" r="33" stroke="#3a4e35" stroke-width="0.9" opacity="0.4"/>
+          <!-- lips/mouth shape for "handcrafted" -->
+          <path d="M35 50 Q42 44 50 44 Q58 44 65 50 Q58 58 50 58 Q42 58 35 50Z" stroke="#3a4e35" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M42 50 Q46 54 50 54 Q54 54 58 50" stroke="#3a4e35" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.55"/>
+          <ellipse cx="50" cy="49" rx="4" ry="3" stroke="#3a4e35" stroke-width="1" opacity="0.4"/>
+        </svg>
+      </div>
+      <span class="val-lbl">Hand Crafted</span>
+    </div>
+    <div class="val rv d2">
+      <div class="val-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- outer circle -->
+          <circle cx="50" cy="50" r="42" stroke="#3a4e35" stroke-width="1.4"/>
+          <!-- middle ring -->
+          <circle cx="50" cy="50" r="28" stroke="#3a4e35" stroke-width="1.2"/>
+          <!-- inner filled -->
+          <circle cx="50" cy="50" r="10" fill="#3a4e35" opacity="0.28"/>
+          <!-- cross-hairs -->
+          <line x1="22" y1="50" x2="78" y2="50" stroke="#3a4e35" stroke-width="0.8" opacity="0.45"/>
+          <line x1="50" y1="22" x2="50" y2="78" stroke="#3a4e35" stroke-width="0.8" opacity="0.45"/>
+          <line x1="30" y1="30" x2="70" y2="70" stroke="#3a4e35" stroke-width="0.6" opacity="0.25"/>
+          <line x1="70" y1="30" x2="30" y2="70" stroke="#3a4e35" stroke-width="0.6" opacity="0.25"/>
+        </svg>
+      </div>
+      <span class="val-lbl">Unique</span>
+    </div>
+    <div class="val rv d3">
+      <div class="val-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- spiky seal / sustainable badge -->
+          <circle cx="50" cy="50" r="32" fill="rgba(58,78,53,0.07)" stroke="#3a4e35" stroke-width="1.2"/>
+          <!-- spikes -->
+          <path d="M50 18 L53 26 L58 19 L59 28 L65 22 L64 31 L71 27 L68 36 L76 34 L71 42 L79 43 L72 49 L80 53 L72 56 L78 62 L70 63 L74 71 L66 70 L67 78 L60 74 L58 82 L53 76 L50 84 L47 76 L42 82 L40 74 L33 78 L34 70 L26 71 L30 63 L22 62 L28 56 L20 53 L28 49 L21 43 L29 42 L24 34 L32 36 L29 27 L36 31 L35 22 L41 28 L42 19 L47 26 Z" stroke="#3a4e35" stroke-width="1.4" fill="none"/>
+          <!-- check -->
+          <path d="M36 50 L45 60 L64 40" stroke="#3a4e35" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="val-lbl">Sustainable</span>
+    </div>
+    <div class="val rv d4">
+      <div class="val-icon">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="42" stroke="#3a4e35" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+          <circle cx="50" cy="50" r="33" stroke="#3a4e35" stroke-width="0.9" opacity="0.4"/>
+          <!-- gift box -->
+          <rect x="30" y="48" width="40" height="26" rx="1" stroke="#3a4e35" stroke-width="1.8" fill="none"/>
+          <rect x="26" y="39" width="48" height="11" rx="1" stroke="#3a4e35" stroke-width="1.5" fill="none"/>
+          <line x1="50" y1="39" x2="50" y2="74" stroke="#3a4e35" stroke-width="1.4"/>
+          <path d="M39 39 Q37 29 44 29 Q50 29 50 39" stroke="#3a4e35" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <path d="M61 39 Q63 29 56 29 Q50 29 50 39" stroke="#3a4e35" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+      <span class="val-lbl">Sparking Conversations</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ GIFTING (single image) ══ -->
+<section class="gifting">
+  <img src="https://theleafbud.com/wp-content/uploads/2025/03/Group-1000007186.png" alt="Leafbud Gifting">
+  <div class="gifting-overlay"></div>
+  <div class="gifting-body rv">
+    <span class="eyebrow" style="color:rgba(255,255,255,.6)">For Every Occasion</span>
+    <h2>The art of gifting,<br><em>made beautiful</em></h2>
+    <p>A handcrafted ceramic carries a meaning no mass-produced object can. Gifting a Leafbud piece is an act of intention — a way of saying: I chose something made with care, for someone I care about.</p>
+    <div class="gifting-tags">
+      <span class="g-tag">Weddings</span>
+      <span class="g-tag">Housewarmings</span>
+      <span class="g-tag">Corporate</span>
+      <span class="g-tag">Festive</span>
+      <span class="g-tag">Birthdays</span>
+    </div>
+    <a href="https://theleafbud.com/product-category/gifting/" class="btn-white">Explore Gift Sets →</a>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ TESTIMONIALS ══ -->
+<section class="testi">
+  <div style="text-align:center" class="rv">
+    <span class="eyebrow" style="display:block;text-align:center">What People Say</span>
+    <h2 style="font-family:'Alegreya',serif;font-size:clamp(24px,2.4vw,38px);font-weight:400;margin-top:12px">Loved by homes across India</h2>
+  </div>
+  <div class="testi-grid">
+    <div class="tcard rv">
+      <div class="t-stars">★★★★★</div>
+      <p>"Received the tea set as a gift and it's absolutely stunning. The texture, the weight, the glaze — everything feels intentional and premium. It's become my favourite thing in my kitchen."</p>
+      <div class="t-auth"><div class="t-av">P</div><div><div class="t-nm">Priya Sharma</div><div class="t-lc">Mumbai · Verified Buyer</div></div></div>
+    </div>
+    <div class="tcard rv d1">
+      <div class="t-stars">★★★★★</div>
+      <p>"Ordered the Artist Edition vase and it arrived beautifully packaged. Every guest asks about it. There's a quiet luxury to it that no mass-produced product could replicate."</p>
+      <div class="t-auth"><div class="t-av">R</div><div><div class="t-nm">Rohan Mehta</div><div class="t-lc">Bangalore · Verified Buyer</div></div></div>
+    </div>
+    <div class="tcard rv d2">
+      <div class="t-stars">★★★★★</div>
+      <p>"Gifted the festive collection to my parents and they were genuinely moved. Something deeply special about knowing a craftsperson made this with their own hands."</p>
+      <div class="t-auth"><div class="t-av">A</div><div><div class="t-nm">Ananya Rao</div><div class="t-lc">Delhi · Verified Buyer</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ FAQ ══ -->
+<section class="faq">
+  <div class="faq-inner">
+    <div class="faq-hd rv">
+      <span class="eyebrow">Get Answers</span>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-item rv"><div class="faq-q" onclick="faqTgl(this)"><h4>Are all Leafbud products truly handmade?</h4><div class="faq-ic">+</div></div><div class="faq-body"><p>Yes — every single piece is wheel-thrown, hand-glazed, and kiln-fired by our skilled artisans. We never use moulds or mass-production lines. Slight variations in size, glaze, and texture are a natural mark of authenticity.</p></div></div>
+    <div class="faq-item rv d1"><div class="faq-q" onclick="faqTgl(this)"><h4>Are the ceramics food-safe and microwave-friendly?</h4><div class="faq-ic">+</div></div><div class="faq-body"><p>All our serveware and brewware pieces are food-safe and lead-free. Most are microwave-safe, except pieces with metallic accents (clearly labelled). All are dishwasher-safe, but we recommend gentle hand-washing to preserve the glaze finish.</p></div></div>
+    <div class="faq-item rv d2"><div class="faq-q" onclick="faqTgl(this)"><h4>What if my order arrives damaged?</h4><div class="faq-ic">+</div></div><div class="faq-body"><p>Every piece is packed using our Burst-test technique with multiple protective layers. In the unlikely event of transit damage, we offer full replacement — no questions asked. Simply share a photo within 48 hours of delivery.</p></div></div>
+    <div class="faq-item rv d3"><div class="faq-q" onclick="faqTgl(this)"><h4>What is the Artist Exclusive Edition?</h4><div class="faq-ic">+</div></div><div class="faq-body"><p>A curated collection born from collaborations between Leafbud's master potters and independent artists. Each collection is limited-run — once a design sells out, it's gone. These are collectible art objects that also serve a purpose.</p></div></div>
+    <div class="faq-item rv d4"><div class="faq-q" onclick="faqTgl(this)"><h4>Do you offer corporate gifting and bulk orders?</h4><div class="faq-ic">+</div></div><div class="faq-body"><p>Yes. We work with brands, hotels, and organisations to create custom-packaged gifting experiences with special pricing, personalised packaging, custom colours, and branded inserts. WhatsApp or email us to discuss.</p></div></div>
+    <div class="faq-item rv"><div class="faq-q" onclick="faqTgl(this)"><h4>How long does delivery take across India?</h4><div class="faq-ic">+</div></div><div class="faq-body"><p>Standard delivery is 5–7 working days. Metro cities typically receive in 3–4 days. We provide full tracking from dispatch. Expedited shipping is available at checkout.</p></div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ PROMISE BANNER ══ -->
+<section class="promise">
+  <div class="promise-left rv">
+    <span class="eyebrow">The Leafbud Promise</span>
+    <h2>Every piece carries<br><em>a piece of someone's soul</em></h2>
+    <p>When you buy from Leafbud, you're not just buying a bowl. You're sustaining a craft, supporting artisan families, and choosing to live with beauty that means something.</p>
+    <a href="https://theleafbud.com/shop" class="btn-dark" style="margin-bottom:0">Shop the Collection →</a>
+    <div class="promise-pstats">
+      <div class="ps-item"><div class="ps-num">15k+</div><div class="ps-lbl">Happy Homes</div></div>
+      <div class="ps-item"><div class="ps-num">200+</div><div class="ps-lbl">Unique Designs</div></div>
+      <div class="ps-item"><div class="ps-num">12+</div><div class="ps-lbl">Master Artisans</div></div>
+    </div>
+  </div>
+  <div class="promise-right rv d2">
+    <img src="https://theleafbud.com/wp-content/uploads/2024/07/Rectangle-34-3-2048x849.webp" alt="Leafbud Promise">
+  </div>
+</section>
+
+<script>
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function tick(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(tick);})();
+document.querySelectorAll('a,button,.cat-card,.pcard,.g-tag,.tcard,.faq-q,.a-slide,.gifting').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.classList.add('on');ring.classList.add('on');});
+  el.addEventListener('mouseleave',()=>{cur.classList.remove('on');ring.classList.remove('on');});
+});
+
+/* ── HERO SLIDER ── */
+const ht=document.getElementById('hero-track'),hd=document.querySelectorAll('.h-dot');
+let hc=0,htimer;
+function hTo(n){hc=(n+3)%3;ht.style.transform=`translateX(-${hc*100}%)`;hd.forEach((d,i)=>d.classList.toggle('on',i===hc));}
+function hStart(){htimer=setInterval(()=>hTo(hc+1),5800);}
+document.getElementById('h-prev').onclick=()=>{clearInterval(htimer);hTo(hc-1);hStart();};
+document.getElementById('h-next').onclick=()=>{clearInterval(htimer);hTo(hc+1);hStart();};
+hd.forEach(d=>d.addEventListener('click',()=>{clearInterval(htimer);hTo(+d.dataset.i);hStart();}));
+hStart();
+let tsx=0;
+document.getElementById('hero').addEventListener('touchstart',e=>tsx=e.touches[0].clientX,{passive:true});
+document.getElementById('hero').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tsx;if(Math.abs(dx)>44){clearInterval(htimer);hTo(dx<0?hc+1:hc-1);hStart();}});
+
+/* ── ARTIST SLIDER ── */
+const atrack=document.getElementById('a-track');
+const slides=[...atrack.querySelectorAll('.a-slide')];
+let ac=0;
+const SHOW=()=>window.innerWidth<600?1:window.innerWidth<1200?2:3;
+function aSlideW(){const s=slides[0];return s.offsetWidth+14;}
+function aCdots(){
+  const max=slides.length-SHOW()+1;
+  const cd=document.getElementById('a-cdots');
+  cd.innerHTML='';
+  for(let i=0;i<Math.min(max,6);i++){
+    const d=document.createElement('div');d.className='a-cdot'+(i===0?' on':'');cd.appendChild(d);
+  }
+}
+function aTo(n){
+  const max=slides.length-SHOW();
+  ac=Math.max(0,Math.min(n,max));
+  atrack.style.transform=`translateX(-${ac*aSlideW()}px)`;
+  const dots=[...document.querySelectorAll('.a-cdot')];
+  dots.forEach((d,i)=>d.classList.toggle('on',i===ac));
+}
+document.getElementById('aprev').onclick=()=>aTo(ac-1);
+document.getElementById('anext').onclick=()=>aTo(ac+1);
+window.addEventListener('resize',()=>{aCdots();aTo(ac);});
+aCdots();
+
+/* ── ARTIST SLIDE WIDTHS (3 visible on desktop) ── */
+function setSlideWidths(){
+  const n=SHOW();
+  const container=atrack.parentElement.offsetWidth;
+  const w=Math.floor((container-14*(n-1))/n);
+  slides.forEach(s=>s.style.width=w+'px');
+  aTo(0);
+}
+window.addEventListener('resize',setSlideWidths);
+setTimeout(setSlideWidths,100);
+
+/* ── SCROLL REVEAL ── */
+const rvEls=document.querySelectorAll('.rv');
+new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:.1,rootMargin:'0px 0px -32px 0px'}).observe
+? (()=>{const ob=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.1,rootMargin:'0px 0px -32px 0px'});rvEls.forEach(e=>ob.observe(e));})()
+: rvEls.forEach(e=>e.classList.add('in'));
+
+/* ── FAQ ── */
+function faqTgl(q){const it=q.parentElement,was=it.classList.contains('open');document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));if(!was)it.classList.add('open');}
+
+/* ── PRODUCTS: real images from theleafbud.com ── */
+const PRODUCTS=[
+  {url:'https://theleafbud.com/product/leafbud-bloomlight-holder-black/',     img:'https://theleafbud.com/wp-content/uploads/2025/05/Photoroom_20250522_151520-1200x1200.jpeg', name:'Bloomlight Holder – Black',      price:'₹ 1,190', badge:'New'},
+  {url:'https://theleafbud.com/product/leafbud-imperial-bloom-vase/',          img:'https://theleafbud.com/wp-content/uploads/2025/05/Photoroom_20250516_112637-1200x1200.jpeg',   name:'Imperial Bloom Vase',             price:'₹ 1,890', badge:'Artist Ed.'},
+  {url:'https://theleafbud.com/product/leafbud-solo-avo-platter-set/',         img:'https://theleafbud.com/wp-content/uploads/2025/10/Photoroom_20251003_211608-1200x1200.jpeg',   name:'Solo Avo Platter Set',            price:'₹ 2,490', badge:'Limited'},
+  {url:'https://theleafbud.com/product/leafbud-radiant-halo-diya/',            img:'https://theleafbud.com/wp-content/uploads/2025/09/2.png',                                      name:'Radiant Halo Diya',               price:'₹ 1,190', badge:'Exclusive'},
+  {url:'https://theleafbud.com/product/leafbud-aurora-borealis-embossed-dinner-plate/', img:'https://theleafbud.com/wp-content/uploads/2024/06/Photoroom_20241014_182345-1200x1200.png', name:'Aurora Borealis Meal Plate', price:'₹ 1,290', badge:'Artist Ed.'},
+];
+
+const grid=document.getElementById('prod-grid');
+PRODUCTS.forEach((p,i)=>{
+  const card=document.createElement('div');
+  card.className='pcard rv'+(i>0?' d'+Math.min(i,4):'');
+  card.innerHTML=`
+    <div class="pcard-img">
+      <img src="${p.img}" alt="${p.name}" loading="lazy">
+      <div class="pcard-badge">${p.badge}</div>
+      <div class="pcard-cta">Shop Now</div>
+    </div>
+    <div class="pcard-name">${p.name}</div>
+    <div class="pcard-price">${p.price}</div>`;
+  card.addEventListener('click',()=>window.open(p.url,'_blank'));
+  grid.appendChild(card);
+  /* observe for reveal */
+  setTimeout(()=>{
+    new IntersectionObserver(([e])=>{if(e.isIntersecting)e.target.classList.add('in');},{threshold:.1}).observe(card);
+  },200);
+});
+</script>
+</body>
+</html>
